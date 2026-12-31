@@ -1,20 +1,21 @@
 import { createStep, createWorkflow } from '@mastra/core/workflows'
 import { z } from 'zod'
 import { findStories } from '../../hacker-news.ts'
-import { decisionModels } from '../../topics/decision-models.ts'
-import { countsSchema, ingest } from './ingest.ts'
+import { topicIds, topics } from '../../topics/index.ts'
+import { countsSchema, ingest, threadSchema } from './ingest.ts'
 
 const inputSchema = z.object({
+  topicId: z.enum(topicIds),
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).describe('Month to ingest, e.g. 2026-12'),
 })
 
 const findStoriesStep = createStep({
   id: 'find-stories',
   inputSchema,
-  outputSchema: z.array(z.object({ storyId: z.number() })),
+  outputSchema: z.array(threadSchema),
   retries: 2,
-  execute: async ({ inputData }) =>
-    (await findStories(decisionModels, inputData.month)).map(storyId => ({ storyId })),
+  execute: async ({ inputData: { topicId, month } }) =>
+    (await findStories(topics[topicId], month)).map(storyId => ({ storyId, topicId })),
 })
 
 const summarise = createStep({
@@ -33,7 +34,7 @@ const summarise = createStep({
   },
 })
 
-/** Finds the topic's stories of one month and ingests each thread. */
+/** Finds a topic's stories of one month and ingests each thread. */
 export const ingestTopic = createWorkflow({
   id: 'ingest-topic',
   inputSchema,

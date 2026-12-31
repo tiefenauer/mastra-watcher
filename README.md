@@ -37,7 +37,7 @@ You need [Node.js](https://nodejs.org) 22.13 or later. The commands are written 
    npm run dev
    ```
 
-3. Open Mastra Studio at http://localhost:4111, choose the `ingest-topic` workflow and run it with a month, for example `2026-12`.
+3. Open Mastra Studio at http://localhost:4111, choose the `ingest-topic` workflow and run it with a topic and a month, for example `decision-models` and `2026-12`.
 
 The collected items are stored in `watcher.db`, a SQLite file in the project folder. Running the same month again creates no duplicates.
 
@@ -52,9 +52,9 @@ LITELLM_API_KEY=<your-key>
 
 Git ignores this file. Never commit it.
 
-### Follow another topic
+### Add a topic
 
-The topic's description, search terms and start date are in [`src/topics/decision-models.ts`](src/topics/decision-models.ts). Edit them to collect something else.
+Each topic is a file in [`src/topics/`](src/topics) with a description, search terms and a start date. Copy the existing one, change it, and add it to the list in [`index.ts`](src/topics/index.ts). You can then choose it when you start a run.
 
 ## Development
 

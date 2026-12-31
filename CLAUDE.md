@@ -4,7 +4,7 @@ A generic app that follows a topic across sources, filters out noise and produce
 
 ## Where we stand
 - Milestone 0 (is there enough material on Hacker News?) is done. Decision: go.
-- Milestone 1 (fetch, normalise and store, no AI) is done. `ingest-topic` finds a month's stories for the topic in `src/topics/` and runs `ingest` for each. Running it twice creates no duplicates.
+- Milestone 1 (fetch, normalise and store, no AI) is done. `ingest-topic` takes a topic from `src/topics/` and a month, finds the stories and runs `ingest` for each. Running it twice creates no duplicates.
 - **Milestone 2 is next and not started:** a triage agent that decides which items to keep. Model, budget and keep/drop rule are settled, see the decision log. `.env` holds `LITELLM_BASE_URL` and `LITELLM_API_KEY`.
 - Next step: pick 50 items from `watcher.db` (big threads, small threads, loosely related stories) and write a file in which Daniel marks each one `keep` or `drop`.
 

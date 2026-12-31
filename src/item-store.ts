@@ -3,7 +3,7 @@ import { itemSchema, type Item } from './item.ts'
 
 export type SaveResult = { new: number; changed: number; unchanged: number }
 
-const createTable = `
+const createItems = `
   CREATE TABLE IF NOT EXISTS items (
     id          TEXT PRIMARY KEY,
     source      TEXT NOT NULL,
@@ -20,6 +20,14 @@ const createTable = `
     lastSeenAt  TEXT NOT NULL
   )`
 
+// Which topics an item was found for. A thread can belong to several.
+const createItemTopics = `
+  CREATE TABLE IF NOT EXISTS item_topics (
+    itemId  TEXT NOT NULL REFERENCES items (id),
+    topicId TEXT NOT NULL,
+    PRIMARY KEY (itemId, topicId)
+  )`
+
 // The primary key prevents duplicates. A known item is overwritten, except for firstSeenAt.
 const upsert = `
   INSERT INTO items VALUES (
@@ -32,9 +40,14 @@ const upsert = `
     text = excluded.text, url = excluded.url, linkedUrl = excluded.linkedUrl,
     publishedAt = excluded.publishedAt, lastSeenAt = excluded.lastSeenAt`
 
-/** Saves all items or none. Saving the same items again changes only lastSeenAt. */
-export async function saveItems(db: Client, items: Item[], now = new Date()): Promise<SaveResult> {
-  await db.execute(createTable)
+/**
+ * Saves all items or none, and records the topic they were found for.
+ * Saving the same items again changes only lastSeenAt.
+ */
+export async function saveItems(
+  db: Client, items: Item[], topicId: string, now = new Date(),
+): Promise<SaveResult> {
+  await db.batch([createItems, createItemTopics], 'write')
   const result: SaveResult = { new: 0, changed: 0, unchanged: 0 }
   const tx = await db.transaction('write')
   try {
@@ -44,6 +57,10 @@ export async function saveItems(db: Client, items: Item[], now = new Date()): Pr
       else if (isSame(itemSchema.parse(rows[0]), item)) result.unchanged++
       else result.changed++
       await tx.execute({ sql: upsert, args: { ...item, now: now.toISOString() } })
+      await tx.execute({
+        sql: 'INSERT INTO item_topics VALUES (?, ?) ON CONFLICT DO NOTHING',
+        args: [item.id, topicId],
+      })
     }
     await tx.commit()
   } finally {

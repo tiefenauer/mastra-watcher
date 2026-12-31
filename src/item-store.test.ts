@@ -20,14 +20,14 @@ async function withDb(run: (db: Client) => Promise<void>) {
 
 test('saving twice creates no duplicates', () => withDb(async db => {
   const items = [item('hn:2'), item('hn:3')]
-  assert.deepEqual(await saveItems(db, items), { new: 2, changed: 0, unchanged: 0 })
-  assert.deepEqual(await saveItems(db, items), { new: 0, changed: 0, unchanged: 2 })
+  assert.deepEqual(await saveItems(db, items, 'a'), { new: 2, changed: 0, unchanged: 0 })
+  assert.deepEqual(await saveItems(db, items, 'a'), { new: 0, changed: 0, unchanged: 2 })
   assert.equal((await db.execute('SELECT * FROM items')).rows.length, 2)
 }))
 
 test('an edited item is overwritten but keeps firstSeenAt', () => withDb(async db => {
-  await saveItems(db, [item('hn:2')], new Date('2026-01-01'))
-  assert.deepEqual(await saveItems(db, [item('hn:2', 'edited')], new Date('2026-01-02')), { new: 0, changed: 1, unchanged: 0 })
+  await saveItems(db, [item('hn:2')], 'a', new Date('2026-01-01'))
+  assert.deepEqual(await saveItems(db, [item('hn:2', 'edited')], 'a', new Date('2026-01-02')), { new: 0, changed: 1, unchanged: 0 })
   const row = (await db.execute('SELECT * FROM items')).rows[0]!
   assert.equal(row.text, 'edited')
   assert.equal(row.firstSeenAt, '2026-01-01T00:00:00.000Z')
@@ -36,6 +36,15 @@ test('an edited item is overwritten but keeps firstSeenAt', () => withDb(async d
 
 test('a failure part-way saves nothing', () => withDb(async db => {
   const broken = { ...item('hn:3'), author: null } as unknown as Item
-  await assert.rejects(saveItems(db, [item('hn:2'), broken]))
+  await assert.rejects(saveItems(db, [item('hn:2'), broken], 'a'))
   assert.equal((await db.execute('SELECT * FROM items')).rows.length, 0)
+}))
+
+test('an item found for two topics is stored once and linked to both', () => withDb(async db => {
+  await saveItems(db, [item('hn:2')], 'a')
+  assert.deepEqual(await saveItems(db, [item('hn:2')], 'b'), { new: 0, changed: 0, unchanged: 1 })
+  await saveItems(db, [item('hn:2')], 'b')
+  assert.equal((await db.execute('SELECT * FROM items')).rows.length, 1)
+  const links = await db.execute('SELECT topicId FROM item_topics ORDER BY topicId')
+  assert.deepEqual(links.rows.map(row => row.topicId), ['a', 'b'])
 }))

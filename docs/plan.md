@@ -154,6 +154,7 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: The project stays generic. Topic definitions live in `src/topics/` for now, perhaps in a UI later. The milestone 0 findings were removed from the docs; commit `446a34a` still has them.
 - 2026-12-31: What the Watcher produces, such as items, verdicts and digests, never goes into Git. It belongs in the database or an ignored output folder.
 - 2026-12-31: The triage rule applies to any topic: keep an item if it would help someone form an opinion about the topic. The agent gets the topic's description and noise as input.
+- 2026-12-31: The topic is chosen when a run starts, from the list in `src/topics/index.ts`. The `item_topics` table records which topics an item was found for, because verdicts will depend on the topic and a thread can belong to several.
 
 ## Sources
 - create-mastra options: https://mastra.ai/reference/cli/create-mastra

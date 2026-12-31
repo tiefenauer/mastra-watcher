@@ -5,7 +5,13 @@ import { watcherDbUrl } from '../../databases.ts'
 import { hnNodeSchema, toItem } from '../../hacker-news.ts'
 import { itemSchema } from '../../item.ts'
 import { saveItems } from '../../item-store.ts'
+import { topicIds } from '../../topics/index.ts'
 import { fetchHnThread } from '../tools/fetch-hn-thread.ts'
+
+export const threadSchema = z.object({
+  storyId: z.number().int().positive(),
+  topicId: z.enum(topicIds),
+})
 
 const normalise = createStep({
   id: 'normalise',
@@ -31,16 +37,16 @@ const store = createStep({
   id: 'store',
   inputSchema: normalise.outputSchema,
   outputSchema: countsSchema,
-  execute: async ({ inputData }) => ({
-    ...(await saveItems(db, inputData.items)),
+  execute: async ({ inputData, getInitData }) => ({
+    ...(await saveItems(db, inputData.items, threadSchema.parse(getInitData()).topicId)),
     skipped: inputData.skipped,
   }),
 })
 
-/** Ingests one thread. */
+/** Ingests one thread for a topic. */
 export const ingest = createWorkflow({
   id: 'ingest',
-  inputSchema: z.object({ storyId: z.number().int().positive() }),
+  inputSchema: threadSchema,
   outputSchema: countsSchema,
 })
   .tool(fetchHnThread, { retries: 2 })
