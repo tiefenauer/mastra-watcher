@@ -34,13 +34,7 @@ When goals conflict, the higher one wins. Example: we may build a step in Mastra
 
 **Not in v1:** web UI, multi-agent setups, vector search, more sources, hosting.
 
-**First topic: Decision Models** (based on the [milestone 0 findings](milestone-0-findings.md))
-- **Definition:** models or APIs that choose from given options, or score them, and return probabilities instead of generated text, starting with Jev in September 2026.
-- **Counts:** Jev (TypeSafe AI), comparable models and APIs from other vendors and open projects, and discussion of the approach compared with LLMs and classic classifiers. The findings list the current names. That list changes quickly, so it lives in configuration.
-- **Search terms that work alone:** "Jev", "TypeSafe AI", "decision model(s)", "Decisions API", from September 2026 onwards.
-- **Product names** are needed too, because some large threads use none of the general terms. The current list is in `src/topics/decision-models.ts`.
-- **Not used:** "System One", "System 1" and "S1", which are noisy alone.
-- **Noise:** Kahneman's book, System 1 / System 2 reasoning in LLMs, business-rule decision models, and general AI debate inside matching threads.
+**First topic:** Decision Models. Its definition, search terms and noise are in `src/topics/decision-models.ts`. Topic details belong there, not in this plan.
 
 ## 5. Guiding principles
 1. **Generic in the data model, concrete in the code.** Topic and source are data from day one. We add plugin systems and abstractions only when a second real case needs them.
@@ -142,7 +136,7 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: A simple stance is recorded in the milestone 3 review step.
 - 2026-12-31: Working name for the first topic is "Decision Models", with Jev and System One as search terms.
 - 2026-12-31: TypeScript is not an obstacle.
-- 2026-12-31: Milestone 0 is done, decision: **go**. Eight Hacker News threads showed about 1,490 comments from September to December 2026, with real disagreement. Total and monthly volume were not measured. [Findings](milestone-0-findings.md).
+- 2026-12-31: Milestone 0 is done, decision: **go**. Eight Hacker News threads showed about 1,490 comments from September to December 2026, with real disagreement. Total and monthly volume were not measured.
 - 2026-12-31: The code lives in this GitHub repository.
 - 2026-12-31: Topic definition and search terms aligned with the findings.
 - 2026-12-31: All work happens in one place: this repository, in IntelliJ with Claude Code. Plan, findings, decisions and code live here.
@@ -157,6 +151,9 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: Triage starts with `gpt-6.1-sol` on the 50 labelled items, then `gpt-6-luna` runs on the same ones. Both returned structured output through the proxy. Only `gpt-6-luna` fits the budget for all four months (roughly $2 instead of $42).
 - 2026-12-31: Triage rule: keep an item if it would help someone form an opinion about decision models. Keep experiences, arguments, comparisons, facts, and replies that add something in their thread. Drop jokes, thanks, general AI debate, and remarks about the website or title.
 - 2026-12-31: I label the 50 items before seeing any model answers, so they don't influence me.
+- 2026-12-31: The project stays generic. Topic definitions live in `src/topics/` for now, perhaps in a UI later. The milestone 0 findings were removed from the docs; commit `446a34a` still has them.
+- 2026-12-31: What the Watcher produces, such as items, verdicts and digests, never goes into Git. It belongs in the database or an ignored output folder.
+- 2026-12-31: The triage rule applies to any topic: keep an item if it would help someone form an opinion about the topic. The agent gets the topic's description and noise as input.
 
 ## Sources
 - create-mastra options: https://mastra.ai/reference/cli/create-mastra

@@ -8,7 +8,7 @@ This is a one-person learning project. Its main purpose is to learn how to build
 
 Early stage. Watcher can collect Hacker News discussions on a topic and store them locally. It doesn't use any AI yet, and it doesn't produce digests yet. The next step is an agent that decides which items are relevant.
 
-The first topic is *decision models*: AI models that choose from given options and return probabilities instead of text.
+Watcher is meant to work for any topic. The first one, used to build and test it, is defined in [`src/topics/`](src/topics).
 
 ## How it works
 
@@ -54,7 +54,7 @@ Git ignores this file. Never commit it.
 
 ### Follow another topic
 
-The search terms and start date are in [`src/topics/decision-models.ts`](src/topics/decision-models.ts). Edit them to collect something else.
+The topic's description, search terms and start date are in [`src/topics/decision-models.ts`](src/topics/decision-models.ts). Edit them to collect something else.
 
 ## Development
 
@@ -67,7 +67,6 @@ The search terms and start date are in [`src/topics/decision-models.ts`](src/top
 ## Learn more
 
 - [Project plan](docs/plan.md): vision, scope, milestones and decision log
-- [Milestone 0 findings](docs/milestone-0-findings.md): why Hacker News, and what belongs to the first topic
 - [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md): instructions for AI coding agents
 
 ## License

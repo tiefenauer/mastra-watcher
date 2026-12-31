@@ -35,7 +35,7 @@ export async function findStories(topic: Topic, month: string): Promise<number[]
       numericFilters: `created_at_i>=${from},created_at_i<${to},num_comments>0`,
       restrictSearchableAttributes: 'title,url,story_text',
       advancedSyntax: 'true', // Makes the quotes mean "exact phrase".
-      queryType: 'prefixNone', // Otherwise "Jev" also finds "Jevons".
+      queryType: 'prefixNone', // Whole words only: "cat" must not find "category".
       typoTolerance: 'false',
       hitsPerPage: '1000',
     })

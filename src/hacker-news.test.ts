@@ -32,7 +32,7 @@ test('htmlToText decodes entities, keeps paragraphs and full links', () => {
   assert.equal(htmlToText('use &amp;lt; and a &lt; b'), 'use &lt; and a < b')
 })
 
-const topic = { name: 'Test', searchTerms: ['a', 'b'], since: '2026-09-15' }
+const topic = { name: 'Test', description: '', noise: [], searchTerms: ['a', 'b'], since: '2026-09-15' }
 
 function mockSearch(t: TestContext, reply: (query: string) => object) {
   const urls: URL[] = []
