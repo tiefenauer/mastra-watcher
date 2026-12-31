@@ -112,10 +112,8 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - Mastra changes quickly, so check the current docs before writing code.
 
 ## 9. Open questions
-1. Which model provider, and is an API key available? _(before milestone 2)_
-2. What is a sensible monthly spending limit for model calls? _(before milestone 2)_
-3. Which framework and which slice do we use for the comparison? _(before milestone 4)_
-4. Which second topic would test the design best? _(before milestone 6)_
+1. Which framework and which slice do we use for the comparison? _(before milestone 4)_
+2. Which second topic would test the design best? _(before milestone 6)_
 
 ## 10. Risks and parking lot
 
@@ -129,7 +127,7 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 | Losing interest halfway | Milestone 3 is usable on its own |
 
 **Parking lot** (ideas for later, not now)
-- (empty)
+- Compare the triage agent with Mastra's built-in classifier, which uses decision models such as Jev. It returns probabilities, not a written reason.
 
 ## 11. How we work
 - Claude is a sparring partner: challenge weak ideas, propose alternatives.
@@ -155,6 +153,10 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: Search matches exact words, because "Jev" also found "Jevons". One run covers one month and skips stories without comments. A later run picks up those that got comments since.
 - 2026-12-31: Product names added as search terms. Without them, "Gemini Decision 2", "OpenJev" and a Strands Decider thread were missed (742 comments together).
 - 2026-12-31: Milestone 1 is done. Ingesting December twice stored 287 items and no duplicates.
+- 2026-12-31: Model calls go to OpenAI models through my company's LiteLLM proxy, with a virtual key for this project only. Limit: $10 a month. The proxy doesn't allow that as a key budget, so the key has $1 an hour, which only stops runaway bugs. We watch the monthly total ourselves.
+- 2026-12-31: Triage starts with `gpt-6.1-sol` on the 50 labelled items, then `gpt-6-luna` runs on the same ones. Both returned structured output through the proxy. Only `gpt-6-luna` fits the budget for all four months (roughly $2 instead of $42).
+- 2026-12-31: Triage rule: keep an item if it would help someone form an opinion about decision models. Keep experiences, arguments, comparisons, facts, and replies that add something in their thread. Drop jokes, thanks, general AI debate, and remarks about the website or title.
+- 2026-12-31: I label the 50 items before seeing any model answers, so they don't influence me.
 
 ## Sources
 - create-mastra options: https://mastra.ai/reference/cli/create-mastra
