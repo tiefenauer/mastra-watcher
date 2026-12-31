@@ -1,6 +1,6 @@
 # Watcher: project plan
 
-_Version 4, 2026-12-31. Current milestone: 1, not started. This is a guide, not a spec. Change it when we learn something._
+_Version 4, 2026-12-31. Current milestone: 1, in progress. This is a guide, not a spec. Change it when we learn something._
 
 **For Claude Code:** this file is the source of truth for scope, milestones and decisions. Work on the current milestone only. When a milestone ends or a decision is made, update the line above, the milestone table, the open questions and the decision log in the same commit as the code.
 
@@ -106,7 +106,7 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - Begin with a cloud model through an API key, so that model weakness isn't mistaken for a workflow bug. Later, run the same evals on a local model through Ollama or LM Studio.
 - Pin package versions and commit the lockfile. Mastra's npm packages were compromised for a few hours in June 2026.
 - Telemetry: a third-party review says it is on by default. Setting `MASTRA_TELEMETRY_DISABLED=1` turns it off for the `create-mastra` command; check the docs for the running app.
-- Hacker News has two public APIs. The search API (https://hn.algolia.com/api) finds stories by term and date. The official API (https://github.com/HackerNews/API) reads single items by id. Neither was tried in milestone 0, so test both with one thread first.
+- Hacker News has two public APIs. The search API (https://hn.algolia.com/api) finds stories by term and date. The official API (https://github.com/HackerNews/API) reads single items by id. We use only the search API: it also returns a whole thread in one request (see the decision log).
 - Mastra's built-in schedule fires only while its process is running.
 - Mastra changes quickly, so check the current docs before writing code.
 
@@ -147,6 +147,10 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: The code lives in this GitHub repository.
 - 2026-12-31: Topic definition and search terms aligned with the findings.
 - 2026-12-31: All work happens in one place: this repository, in IntelliJ with Claude Code. Plan, findings, decisions and code live here.
+- 2026-12-31: Only the Hacker News search API is used. On two test threads it returned the whole thread in one request. The official API needs one request per comment, and the only extra items it returned were dead or deleted (16 of 101).
+- 2026-12-31: The database path is absolute and set by the npm scripts, because `mastra dev` resolves relative paths in another folder.
+- 2026-12-31: An item edited at the source is overwritten. We record when it was first and last seen, but keep no earlier versions.
+- 2026-12-31: Collected items live in `watcher.db`, apart from Mastra's own `mastra.db`, so run history can be deleted without losing items.
 
 ## Sources
 - create-mastra options: https://mastra.ai/reference/cli/create-mastra

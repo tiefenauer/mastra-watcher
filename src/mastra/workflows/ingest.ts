@@ -1,0 +1,48 @@
+import { createClient } from '@libsql/client'
+import { createStep, createWorkflow } from '@mastra/core/workflows'
+import { z } from 'zod'
+import { watcherDbUrl } from '../../databases.ts'
+import { hnNodeSchema, toItem } from '../../hacker-news.ts'
+import { itemSchema } from '../../item.ts'
+import { saveItems } from '../../item-store.ts'
+import { fetchHnThread } from '../tools/fetch-hn-thread.ts'
+
+const normalise = createStep({
+  id: 'normalise',
+  inputSchema: z.object({ nodes: z.array(hnNodeSchema) }),
+  outputSchema: z.object({ items: z.array(itemSchema), skipped: z.number() }),
+  execute: async ({ inputData }) => {
+    const items = inputData.nodes.map(toItem).filter(item => item !== null)
+    return { items, skipped: inputData.nodes.length - items.length }
+  },
+})
+
+const countsSchema = z.object({
+  new: z.number(),
+  changed: z.number(),
+  unchanged: z.number(),
+  skipped: z.number(),
+})
+
+const db = createClient({ url: watcherDbUrl })
+
+// Safe to repeat: Mastra may run a step again after a restart.
+const store = createStep({
+  id: 'store',
+  inputSchema: normalise.outputSchema,
+  outputSchema: countsSchema,
+  execute: async ({ inputData }) => ({
+    ...(await saveItems(db, inputData.items)),
+    skipped: inputData.skipped,
+  }),
+})
+
+export const ingest = createWorkflow({
+  id: 'ingest',
+  inputSchema: z.object({ storyId: z.number().int().positive() }),
+  outputSchema: countsSchema,
+})
+  .then(createStep(fetchHnThread))
+  .then(normalise)
+  .then(store)
+  .commit()
