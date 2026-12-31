@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
-import { flatten, htmlToText, toItem } from './hacker-news.ts'
+import { test, type TestContext } from 'node:test'
+import { findStories, flatten, htmlToText, toItem } from './hacker-news.ts'
 
 const node = (id: number, parent: number | null, extra = {}) => ({
   id, type: parent ? 'comment' : 'story', parent_id: parent, story_id: 1, author: 'someone',
@@ -30,4 +30,37 @@ test('htmlToText decodes entities, keeps paragraphs and full links', () => {
     "It's ok\n\nSee https://a.b/long",
   )
   assert.equal(htmlToText('use &amp;lt; and a &lt; b'), 'use &lt; and a < b')
+})
+
+const topic = { name: 'Test', searchTerms: ['a', 'b'], since: '2026-09-15' }
+
+function mockSearch(t: TestContext, reply: (query: string) => object) {
+  const urls: URL[] = []
+  t.mock.method(globalThis, 'fetch', async (input: string) => {
+    const url = new URL(input)
+    urls.push(url)
+    return Response.json(reply(url.searchParams.get('query')!))
+  })
+  return urls
+}
+
+test('findStories returns a story matching two terms once', async t => {
+  const urls = mockSearch(t, q => q === '"a"'
+    ? { nbHits: 2, hits: [{ objectID: '1' }, { objectID: '2' }] }
+    : { nbHits: 1, hits: [{ objectID: '2' }] })
+  assert.deepEqual(await findStories(topic, '2026-12'), [1, 2])
+  const from = Date.UTC(2026, 11, 1) / 1000, to = Date.UTC(2027, 0, 1) / 1000
+  assert.equal(urls[0]?.searchParams.get('numericFilters'), `created_at_i>=${from},created_at_i<${to},num_comments>0`)
+})
+
+test('findStories respects the start of the topic', async t => {
+  const urls = mockSearch(t, () => ({ nbHits: 0, hits: [] }))
+  await findStories(topic, '2026-09')
+  assert.match(urls[0]!.searchParams.get('numericFilters')!, new RegExp(`>=${Date.UTC(2026, 8, 15) / 1000},`))
+  await assert.rejects(findStories(topic, '2026-08'), /before the topic starts/)
+})
+
+test('findStories fails rather than dropping stories', async t => {
+  mockSearch(t, () => ({ nbHits: 5, hits: [{ objectID: '1' }] }))
+  await assert.rejects(findStories(topic, '2026-12'), /matches 5 stories/)
 })

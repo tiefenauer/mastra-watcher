@@ -4,8 +4,8 @@ A generic app that follows a topic across sources, filters out noise and produce
 
 ## Where we stand
 - Milestone 0 (is there enough material on Hacker News?) is done. Decision: go.
-- **Milestone 1 is in progress:** fetch, normalise and store Hacker News items, with no AI. Start with about five threads or one month. It is done when running it twice creates no duplicates.
-- Works: the `ingest` workflow fetches, normalises and stores one thread, given its story ID. Five threads ingested twice gave no duplicates. Next: find stories by search term, with the topic as configuration.
+- Milestone 1 (fetch, normalise and store, no AI) is done. `ingest-topic` finds a month's stories for the topic in `src/topics/` and runs `ingest` for each. Running it twice creates no duplicates.
+- **Milestone 2 is next and not started:** a triage agent that decides which items to keep. First settle the model provider, API key and spending limit (open questions 1 and 2 in the plan).
 
 Update this section whenever a milestone starts or ends.
 

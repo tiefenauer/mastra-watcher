@@ -17,7 +17,7 @@ const normalise = createStep({
   },
 })
 
-const countsSchema = z.object({
+export const countsSchema = z.object({
   new: z.number(),
   changed: z.number(),
   unchanged: z.number(),
@@ -37,12 +37,13 @@ const store = createStep({
   }),
 })
 
+/** Ingests one thread. */
 export const ingest = createWorkflow({
   id: 'ingest',
   inputSchema: z.object({ storyId: z.number().int().positive() }),
   outputSchema: countsSchema,
 })
-  .then(createStep(fetchHnThread))
+  .tool(fetchHnThread, { retries: 2 })
   .then(normalise)
   .then(store)
   .commit()

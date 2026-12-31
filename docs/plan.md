@@ -1,6 +1,6 @@
 # Watcher: project plan
 
-_Version 4, 2026-12-31. Current milestone: 1, in progress. This is a guide, not a spec. Change it when we learn something._
+_Version 4, 2026-12-31. Current milestone: 2, not started. This is a guide, not a spec. Change it when we learn something._
 
 **For Claude Code:** this file is the source of truth for scope, milestones and decisions. Work on the current milestone only. When a milestone ends or a decision is made, update the line above, the milestone table, the open questions and the decision log in the same commit as the code.
 
@@ -38,7 +38,8 @@ When goals conflict, the higher one wins. Example: we may build a step in Mastra
 - **Definition:** models or APIs that choose from given options, or score them, and return probabilities instead of generated text, starting with Jev in September 2026.
 - **Counts:** Jev (TypeSafe AI), comparable models and APIs from other vendors and open projects, and discussion of the approach compared with LLMs and classic classifiers. The findings list the current names. That list changes quickly, so it lives in configuration.
 - **Search terms that work alone:** "Jev", "TypeSafe AI", "decision model(s)", "Decisions API", from September 2026 onwards.
-- **Only with a second term:** "System One", "System 1" and "S1", which are noisy alone. Also "Clef", "Kev", "Von" and "Laya", which are untested but probably ambiguous.
+- **Product names** are needed too, because some large threads use none of the general terms. The current list is in `src/topics/decision-models.ts`.
+- **Not used:** "System One", "System 1" and "S1", which are noisy alone.
 - **Noise:** Kahneman's book, System 1 / System 2 reasoning in LLMs, business-rule decision models, and general AI debate inside matching threads.
 
 ## 5. Guiding principles
@@ -87,7 +88,7 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 | # | Build | Learn | Done when |
 |---|---|---|---|
 | 0 (done: go) | Search Hacker News by hand for the topic | Whether the data is there | We know if there is enough material (go / no-go) |
-| 1 | Fetch, normalise and store items; no AI. Start small: about five threads or one month | Mastra project, tools, workflow, storage | Running it twice creates no duplicates |
+| 1 (done) | Fetch, normalise and store items; no AI. Start small: about five threads or one month | Mastra project, tools, workflow, storage | Running it twice creates no duplicates |
 | 2 | Triage agent | Agents, structured output, tracing | I agree with most of its keep/drop decisions on about 50 items I labelled myself |
 | 3 | Snapshot digest of what is being discussed now, with a review step that also records my stance | Suspend and resume | A paused run survives a restart, every theme has links, and my stance is stored separately from the digest |
 | 4 | Rebuild one small slice in another framework | Real framework differences | Short written comparison, possibly a tech talk |
@@ -151,6 +152,9 @@ Ingest -> Normalise -> Triage -> Analyse -> Review -> Publish
 - 2026-12-31: The database path is absolute and set by the npm scripts, because `mastra dev` resolves relative paths in another folder.
 - 2026-12-31: An item edited at the source is overwritten. We record when it was first and last seen, but keep no earlier versions.
 - 2026-12-31: Collected items live in `watcher.db`, apart from Mastra's own `mastra.db`, so run history can be deleted without losing items.
+- 2026-12-31: Search matches exact words, because "Jev" also found "Jevons". One run covers one month and skips stories without comments. A later run picks up those that got comments since.
+- 2026-12-31: Product names added as search terms. Without them, "Gemini Decision 2", "OpenJev" and a Strands Decider thread were missed (742 comments together).
+- 2026-12-31: Milestone 1 is done. Ingesting December twice stored 287 items and no duplicates.
 
 ## Sources
 - create-mastra options: https://mastra.ai/reference/cli/create-mastra
